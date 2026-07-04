@@ -11,14 +11,14 @@
 
 ## Executive Summary
 
-Every incoming bug report has to be triaged by severity so engineering teams fix the most damaging issues first. Done manually, triage is slow, subjective, and inconsistent and it gets worse as report volume grows and teams change. Mislabeled severity means critical bugs sit in the backlog while minor ones jump the queue.
-
-**The solution.** We automate severity triage by fine-tuning a pre-trained **CodeBERT** language model with **contrastive learning**. The model learns to pull same-severity reports together and push different-severity reports apart in embedding space, producing representations that classify accurately *and* transfer to projects the model has never seen.
-
+Bug severity describes how much a bug affects a software system, including its functionality, performance, or user experience. Teams rely on it to decide which bugs to fix first. But judging severity by hand is slow and inconsistent, and it does not scale as reports pile up. When severity is wrong, critical bugs get delayed while minor ones are fixed first.
+ 
+**The solution.** We fine-tune a large language model (**CodeBERT**) with **contrastive learning** to classify bug severity automatically. Contrastive learning teaches the model to tell similar and dissimilar bug reports apart, which improves its understanding and helps it generalize to new, diverse, and imbalanced projects. The result is a scalable, efficient tool for automated bug severity classification in real software projects.
+ 
 **The number impact.**
-- **Best-in-class on every same-project dataset** — contrastive learning topped all baselines, reaching **F1 ≈ 0.98** on PITS D and **≈ 0.90** on PITS C.
-- **~56% relative F1 gain on the hardest cross-project test** — on the highly imbalanced B, C, E → D split, contrastive learning scored **0.59 vs. 0.38** for the non-contrastive model.
-- **Robust where it counts** — it beat both the non-contrastive model and the Doc2Vec baseline on the most diverse, imbalanced cross-project cases, the exact scenarios where naive models fail (accuracy < 0.50).
+- Predicts bug severity with up to **~98% accuracy (F1-score)**.
+- On the hardest case, reports from a brand-new project the model has never seen, contrastive learning improved results by about **56%** over the same model without it.
+- Stays reliable on messy, imbalanced, real-world reports, where simpler methods often fall below **50% accuracy**.
 
 ---
 
@@ -60,7 +60,11 @@ We evaluate the following:
 
 Key metrics include **Accuracy** and **F1-score**, especially relevant for imbalanced datasets.
 
-**Datasets:** PITS projects A–E, Combined PITS, and Mozilla (80/20 train–test). The Doc2Vec + MLP baseline is trained separately on summaries and on full descriptions for fair comparison.
+### Datasets
+- **NASA PITS Dataset** (5 projects, 3,282 combined bug reports)  
+- **Mozilla Bug Reports** (9,998 bug reports across multiple severity levels)
+
+Only the bug descriptions and severity levels are used for training. The models are tested in both same-project and cross-project settings.
 
 ---
 
